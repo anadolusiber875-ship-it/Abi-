@@ -3,6 +3,7 @@
 .flutter-plugins-dependencies
 .packages
 build/
+android/.gradle/
 .idea/
 .vscode/
 *.iml
