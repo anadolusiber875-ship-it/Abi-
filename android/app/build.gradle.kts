@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.nexus_ai"
-    compileSdk = 23
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -21,7 +21,7 @@ android {
     defaultConfig {
         applicationId = "com.example.nexus_ai"
         minSdk = flutter.minSdkVersion
-        targetSdk = 23
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
