@@ -13,7 +13,13 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool notifications = true;
   bool autoRun = true;
-  final keyController = TextEditingController();
+  late final TextEditingController keyController;
+
+  @override
+  void initState() {
+    super.initState();
+    keyController = TextEditingController(text: GeminiService.instance.apiKey);
+  }
 
   @override
   void dispose() {

@@ -36,7 +36,10 @@ class _ChatScreenState extends State<ChatScreen> {
     });
     _scrollDown();
     try {
-      final response = await GeminiService.instance.sendMessage(text);
+      final response = await GeminiService.instance.sendMessage(
+        text,
+        agentRole: widget.agentName,
+      );
       if (!mounted) return;
       setState(() => messages.add(_Message(text: response, isUser: false)));
     } catch (error) {
@@ -82,8 +85,8 @@ class _ChatScreenState extends State<ChatScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(                widget.agentName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                const Text('Gemini 3 Flash', style: TextStyle(fontSize: 10, color: AppTheme.green)),
+                Text(widget.agentName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                const Text('Gemini Flash', style: TextStyle(fontSize: 10, color: AppTheme.green)),
               ],
             ),
           ],

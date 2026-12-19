@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexus_ai/main.dart';
 import 'package:nexus_ai/models/agent.dart';
+import 'package:nexus_ai/services/gemini_service.dart';
 
 void main() {
   testWidgets('App opens on dashboard', (tester) async {
@@ -24,5 +25,22 @@ void main() {
     expect(AgentStatus.values, contains(AgentStatus.running));
     expect(AgentStatus.values, contains(AgentStatus.idle));
     expect(AgentStatus.values, contains(AgentStatus.error));
+  });
+
+  test('Gemini fallback models include current stable options', () {
+    expect(GeminiService.modelCandidates, contains('gemini-2.5-flash'));
+    expect(GeminiService.modelCandidates, contains('gemini-3-flash-preview'));
+  });
+
+  test('Gemini rejects an empty prompt', () async {
+    GeminiService.instance.apiKey = 'test-key';
+    await expectLater(
+      GeminiService.instance.sendMessage(''),
+      throwsA(isA<Exception>().having(
+        (error) => error.toString(),
+        'message',
+        contains('mesaj yazın'),
+      )),
+    );
   });
 }
