@@ -2,8 +2,15 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glass_card.dart';
 
-class TasksScreen extends StatelessWidget {
+class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
+
+  @override
+  State<TasksScreen> createState() => _TasksScreenState();
+}
+
+class _TasksScreenState extends State<TasksScreen> {
+  String filter = 'Tümü';
 
   @override
   Widget build(BuildContext context) {
@@ -13,25 +20,28 @@ class TasksScreen extends StatelessWidget {
       ('Haftalık içerik planı', 'Content', 28, AppTheme.purple),
       ('Satış verisi temizliği', 'Data', 90, const Color(0xFFFFB86B)),
     ];
+    final filtered = filter == 'Tümü'
+        ? tasks
+        : tasks.where((task) => filter == 'Devam eden' ? task.$3 > 50 : task.$3 <= 50).toList();
     return Container(
       decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF100A19), AppTheme.background])),
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(20, 14, 20, 14),
               child: Text('Görevler', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
-                  _TaskFilter(label: 'Tümü', selected: true),
+                  _TaskFilter(label: 'Tümü', selected: filter == 'Tümü', onTap: () => setState(() => filter = 'Tümü')),
                   SizedBox(width: 8),
-                  _TaskFilter(label: 'Devam eden'),
+                  _TaskFilter(label: 'Devam eden', selected: filter == 'Devam eden', onTap: () => setState(() => filter = 'Devam eden')),
                   SizedBox(width: 8),
-                  _TaskFilter(label: 'Bekliyor'),
+                  _TaskFilter(label: 'Bekliyor', selected: filter == 'Bekliyor', onTap: () => setState(() => filter = 'Bekliyor')),
                 ],
               ),
             ),
@@ -39,10 +49,10 @@ class TasksScreen extends StatelessWidget {
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-                itemCount: tasks.length,
+                itemCount: filtered.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (_, index) {
-                  final task = tasks[index];
+                  final task = filtered[index];
                   return GlassCard(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -92,18 +102,23 @@ class TasksScreen extends StatelessWidget {
 class _TaskFilter extends StatelessWidget {
   final String label;
   final bool selected;
-  const _TaskFilter({required this.label, this.selected = false});
+  final VoidCallback onTap;
+  const _TaskFilter({required this.label, this.selected = false, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      decoration: BoxDecoration(
-        color: selected ? AppTheme.purple.withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.045),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: selected ? AppTheme.purple.withValues(alpha: 0.35) : Colors.white10),
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: selected ? AppTheme.purple.withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.045),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: selected ? AppTheme.purple.withValues(alpha: 0.35) : Colors.white10),
+        ),
+        child: Text(label, style: TextStyle(fontSize: 12, color: selected ? AppTheme.purpleLight : Colors.white54)),
       ),
-      child: Text(label, style: TextStyle(fontSize: 12, color: selected ? AppTheme.purpleLight : Colors.white54)),
     );
   }
 }

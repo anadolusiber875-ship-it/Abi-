@@ -136,10 +136,10 @@ class DashboardScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _QuickAction(icon: Icons.add_rounded, label: 'Ajan ekle', onTap: () {}),
-                    _QuickAction(icon: Icons.route_rounded, label: 'Akış kur', onTap: () {}),
-                    _QuickAction(icon: Icons.search_rounded, label: 'Araştır', onTap: () {}),
-                    _QuickAction(icon: Icons.groups_rounded, label: 'Takım', onTap: () {}),
+                    _QuickAction(icon: Icons.add_rounded, label: 'Ajan ekle', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen(agentName: 'Yeni Ajan')))),
+                    _QuickAction(icon: Icons.route_rounded, label: 'Akış kur', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen(agentName: 'Akış Kurucu')))),
+                    _QuickAction(icon: Icons.search_rounded, label: 'Araştır', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen(agentName: 'Research')))),
+                    _QuickAction(icon: Icons.groups_rounded, label: 'Takım', onTap: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Takım modülü açıldı')))),
                   ],
                 ),
               ),

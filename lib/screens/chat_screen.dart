@@ -82,14 +82,14 @@ class _ChatScreenState extends State<ChatScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.agentName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                const Text('Gemini 2.0 Flash', style: TextStyle(fontSize: 10, color: AppTheme.green)),
+                Text(                widget.agentName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                const Text('Gemini 3 Flash', style: TextStyle(fontSize: 10, color: AppTheme.green)),
               ],
             ),
           ],
         ),
         actions: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.more_horiz_rounded)),
+          IconButton(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ajan seçenekleri hazır'))), icon: const Icon(Icons.more_horiz_rounded)),
         ],
       ),
       body: Container(
@@ -147,7 +147,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
                 child: Row(
                   children: [
-                    IconButton(onPressed: () {}, icon: const Icon(Icons.add_rounded, color: Colors.white54)),
+                    IconButton(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ek dosya veya görev eklenebilir'))), icon: const Icon(Icons.add_rounded, color: Colors.white54)),
                     Expanded(
                       child: TextField(
                         controller: controller,

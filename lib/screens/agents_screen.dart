@@ -4,18 +4,59 @@ import '../theme/app_theme.dart';
 import '../widgets/glass_card.dart';
 import 'chat_screen.dart';
 
-class AgentsScreen extends StatelessWidget {
+class AgentsScreen extends StatefulWidget {
   const AgentsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    const agents = [
+  State<AgentsScreen> createState() => _AgentsScreenState();
+}
+
+class _AgentsScreenState extends State<AgentsScreen> {
+  String query = '';
+  final agents = const [
       AgentModel(name: 'Research', role: 'Araştırma ajanı', description: 'Web, veri ve içgörü analizi', icon: Icons.travel_explore_rounded, color: AppTheme.cyan, status: AgentStatus.running, tasks: 24, successRate: 98),
       AgentModel(name: 'Content', role: 'İçerik ajanı', description: 'Metin, özet ve sosyal içerik', icon: Icons.edit_note_rounded, color: AppTheme.purple, status: AgentStatus.running, tasks: 18, successRate: 96),
       AgentModel(name: 'Support', role: 'Destek ajanı', description: 'Bilet sınıflandırma ve yanıt', icon: Icons.support_agent_rounded, color: AppTheme.green, status: AgentStatus.idle, tasks: 42, successRate: 99),
       AgentModel(name: 'Data', role: 'Veri ajanı', description: 'ETL, raporlama ve tahmin', icon: Icons.analytics_rounded, color: Color(0xFFFFB86B), status: AgentStatus.error, tasks: 9, successRate: 91),
     ];
 
+  Future<void> _showCreateAgent(BuildContext context) async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppTheme.surface,
+        title: const Text('Yeni ajan'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'Ajan adı'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('İptal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Oluştur'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (!context.mounted || name == null || name.isEmpty) return;
+    Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(agentName: name)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filtered = agents.where((agent) {
+      final search = query.toLowerCase();
+      return search.isEmpty ||
+          agent.name.toLowerCase().contains(search) ||
+          agent.role.toLowerCase().contains(search);
+    }).toList();
     return Container(
       decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF100A19), AppTheme.background])),
       child: SafeArea(
@@ -32,7 +73,7 @@ class AgentsScreen extends StatelessWidget {
                       gradient: const LinearGradient(colors: [AppTheme.purple, Color(0xFF7049C9)]),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: IconButton(onPressed: () {}, icon: const Icon(Icons.add_rounded)),
+                    child: IconButton(onPressed: () => _showCreateAgent(context), icon: const Icon(Icons.add_rounded)),
                   ),
                 ],
               ),
@@ -40,6 +81,7 @@ class AgentsScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
               child: TextField(
+                onChanged: (value) => setState(() => query = value),
                 decoration: const InputDecoration(
                   hintText: 'Ajan ara...',
                   prefixIcon: Icon(Icons.search_rounded, color: Colors.white38),
@@ -49,10 +91,10 @@ class AgentsScreen extends StatelessWidget {
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-                itemCount: agents.length,
+                itemCount: filtered.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (_, index) {
-                  final agent = agents[index];
+                  final agent = filtered[index];
                   return GlassCard(
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(agentName: agent.name))),
                     padding: const EdgeInsets.all(16),
